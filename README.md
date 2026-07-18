@@ -5,6 +5,8 @@ providers and adds cost/latency instrumentation, a semantic cache, intent-based
 routing, and provider fallback — while preserving native SSE streaming to the
 client.
 
+![Sentinel Gateway demo — streaming, semantic cache hit, grounded retrieval, safe sandbox](assets/demo.gif)
+
 ## Layout
 
 ```
