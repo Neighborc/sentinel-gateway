@@ -46,6 +46,21 @@ curl -N -X POST http://127.0.0.1:8000/v1/gateway/chat \
   -d '{"messages":[{"role":"user","content":"hello"}],"stream":true}'
 ```
 
+## Demo
+
+One command walks the four showcase behaviors — live SSE streaming, a semantic
+cache hit on a *reworded* prompt (1 chunk / ~13 ms vs 17 chunks / ~300 ms),
+intent routing to grounded retrieval with cited sources, and the safe compute
+sandbox evaluating real math while refusing `import os; os.system(...)`:
+
+```bash
+uv run python demo.py
+```
+
+Runs entirely locally: mock provider (zero credentials, zero spend) with the
+semantic cache on an in-memory Qdrant. The first run downloads a ~30 MB local
+embedding model; after that it's fully offline.
+
 ## Test
 
 ```bash
