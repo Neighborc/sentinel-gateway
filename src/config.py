@@ -49,14 +49,14 @@ class Settings(BaseSettings):
 
     # --- Anthropic (Claude) provider -------------------------------------
     anthropic_api_key: str | None = None
-    anthropic_model: str = "claude-opus-4-8"
+    anthropic_model: str = "claude-opus-5-5"
     # Off by default: a passthrough proxy favors low latency. Enable to send
     # Claude adaptive thinking on requests that benefit from deeper reasoning.
     anthropic_adaptive_thinking: bool = False
 
     # --- Amazon Bedrock (Claude) provider --------------------------------
     bedrock_region: str = "us-east-1"
-    bedrock_model: str = "anthropic.claude-opus-4-8"
+    bedrock_model: str = "anthropic.claude-opus-5-5"
 
     # --- Intent classifier (agents/classifier.py) ------------------------
     # Off by default: the Supervisor uses a zero-latency keyword heuristic. Turn

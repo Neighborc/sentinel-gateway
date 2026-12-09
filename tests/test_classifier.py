@@ -39,7 +39,9 @@ class FakeClassifierProvider(Provider):
     ) -> AsyncIterator[bytes]:
         yield b""
 
-    async def complete_json(self, *, system: str, user: str, model: str) -> str | None:
+    async def complete_json(
+        self, *, system: str, user: str, model: str, schema: dict | None = None
+    ) -> str | None:
         self.calls += 1
         if self._raises:
             raise RuntimeError("upstream boom")

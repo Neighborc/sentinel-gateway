@@ -54,7 +54,7 @@ class Provider(ABC):
         return getattr(exc, "status_code", None) in RETRYABLE_STATUS
 
     async def complete_json(
-        self, *, system: str, user: str, model: str
+        self, *, system: str, user: str, model: str, schema: dict | None = None
     ) -> str | None:
         """Single-shot, non-streaming completion that returns raw JSON text.
 

@@ -71,7 +71,7 @@ class OpenAIProvider(Provider):
         return False
 
     async def complete_json(
-        self, *, system: str, user: str, model: str
+        self, *, system: str, user: str, model: str, schema: dict | None = None
     ) -> str | None:
         if self._client is None:
             return None

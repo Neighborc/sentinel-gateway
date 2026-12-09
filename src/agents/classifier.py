@@ -77,8 +77,24 @@ _SYSTEM_PROMPT = (
 
 # Cheap default model per provider when CLASSIFIER_MODEL is unset. Routing is a
 # trivial task — keep frontier models off it.
+# JSON schema for the classifier reply (used by providers with structured
+# outputs; others rely on the prompt + JSON mode).
+_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "intent": {
+            "type": "string",
+            "enum": ["passthrough", "data_retrieval", "code_execution"],
+        },
+        "confidence": {"type": "number"},
+        "rationale": {"type": "string"},
+    },
+    "required": ["intent", "confidence", "rationale"],
+    "additionalProperties": False,
+}
+
 _CHEAP_DEFAULTS = {
-    "anthropic": "claude-haiku-4-5",
+    "anthropic": "claude-haiku-5-5",
     "openai": "gpt-4o-mini",
 }
 
@@ -133,6 +149,7 @@ class IntentClassifier:
                 system=_SYSTEM_PROMPT,
                 user=request.last_user_message(),
                 model=self._model,
+                schema=_SCHEMA,
             )
             if not raw:
                 return None

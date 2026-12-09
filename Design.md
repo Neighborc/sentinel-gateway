@@ -214,7 +214,7 @@ class AnthropicProvider:
         system, messages = _split_system(request.messages)  # Anthropic takes
         # the system prompt as a top-level `system=` arg, not a message role
         async with self._client.messages.stream(
-            model=model,                       # e.g. "claude-opus-4-8"
+            model=model,                       # e.g. "claude-opus-5-5"
             max_tokens=request.max_tokens or 4096,
             system=system,
             messages=messages,
@@ -241,9 +241,9 @@ gateway's roles):
 
 | Gateway role | Recommended Claude model | ID |
 |---|---|---|
-| Primary chat / synthesis | Claude Opus 4.8 (most capable) | `claude-opus-4-8` |
-| Balanced high-volume | Claude Sonnet 5 | `claude-sonnet-5` |
-| Cheap routing / classification | Claude Haiku 4.5 | `claude-haiku-4-5` |
+| Primary chat / synthesis | Claude Opus 5.5 | `claude-opus-5-5` |
+| Balanced high-volume | Claude Sonnet 5.5 | `claude-sonnet-5-5` |
+| Cheap routing / classification | Claude Haiku 5.5 | `claude-haiku-5-5` |
 
 **Translation notes for the adapter** (the non-obvious parts):
 
@@ -270,7 +270,7 @@ exposes the same `messages.stream()` surface:
 ```python
 from anthropic import AnthropicBedrockMantle
 client = AnthropicBedrockMantle(aws_region="us-east-1")
-# Bedrock model IDs take an `anthropic.` prefix, e.g. "anthropic.claude-opus-4-8"
+# Bedrock model IDs take an `anthropic.` prefix, e.g. "anthropic.claude-opus-5-5"
 ```
 
 The adapter is the same as §5.2 with a different client construction and the
@@ -292,9 +292,11 @@ Implemented in `src/agents/classifier.py`. The Supervisor now delegates to an
 Two design points make this safe to leave on:
 
 - **Structured output without brittle prompting.** OpenAI uses JSON mode
-  (`response_format={"type": "json_object"}`); Claude has no JSON mode, so the
-  adapter **prefills the assistant turn with `{`**, forcing a JSON-object body,
-  then re-attaches the brace. Both land as a single-shot `complete_json` on the
+  (`response_format={"type": "json_object"}`); Claude uses **structured
+  outputs** (`output_config.format` with the classifier's JSON schema, which
+  also constrains `intent` to the three allowed values). An earlier version
+  prefilled the assistant turn with `{`; current Claude models reject prefill,
+  so it was replaced. Both land as a single-shot `complete_json` on the
   provider — the streaming providers gain one small non-streaming method rather
   than the classifier growing its own SDK clients.
 - **Fail open.** Any failure — no credentials, malformed JSON, a hallucinated
@@ -384,7 +386,7 @@ synthesis are untouched.
   into `src/agents/classifier.py` with a heuristic + opt-in cheap-model strategy
   (`CLASSIFIER_ENABLED`/`CLASSIFIER_MODEL`), both returning `IntentClassification`.
   Added a single-shot `complete_json` to the provider layer (OpenAI JSON mode;
-  Claude `{`-prefill). Fails open to the heuristic on any error; `/health` shows
+  Claude `{`-prefill, since replaced by structured outputs). Fails open to the heuristic on any error; `/health` shows
   the active strategy. 16 tests pass; live-verified enabled-without-keys degrade.
   Real sub-agents and the Bedrock AWS smoke test remain open.
 - **2026-07-14** — Sub-agents made real (§5.5). `DataRetrievalAgent` now grounds

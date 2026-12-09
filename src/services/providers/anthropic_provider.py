@@ -84,8 +84,8 @@ class AnthropicProvider(Provider):
         if system is not None:
             kwargs["system"] = system
         if settings.anthropic_adaptive_thinking:
-            # Off by default: a passthrough proxy favors low latency; enable when
-            # the workload benefits from Claude's adaptive reasoning.
+            # Explicit opt-in. Note: current Opus/Sonnet models run adaptive
+            # thinking even when this is omitted; lower `effort` to cut latency.
             kwargs["thinking"] = {"type": "adaptive"}
 
         # Entering the context manager opens the stream — retryable failures
@@ -121,28 +121,30 @@ class AnthropicProvider(Provider):
         return False
 
     async def complete_json(
-        self, *, system: str, user: str, model: str
+        self, *, system: str, user: str, model: str, schema: dict | None = None
     ) -> str | None:
         if self._client is None:
             return None
-        # Claude has no JSON mode, but prefilling the assistant turn with "{"
-        # forces the completion to be a JSON object body; re-attach the brace.
-        msg = await self._client.messages.create(
-            model=model,
-            max_tokens=256,
-            temperature=0,
-            system=system,
-            messages=[
-                {"role": "user", "content": user},
-                {"role": "assistant", "content": "{"},
-            ],
-        )
+        # Structured outputs constrain the reply to the caller's JSON schema.
+        # (Assistant prefill and non-default temperature both return 400 on
+        # current Claude models, so neither is used here.)
+        kwargs: dict = {
+            "model": model,
+            "max_tokens": 1024,
+            "system": system,
+            "messages": [{"role": "user", "content": user}],
+        }
+        if schema is not None:
+            kwargs["output_config"] = {
+                "format": {"type": "json_schema", "schema": schema}
+            }
+        msg = await self._client.messages.create(**kwargs)
         text = "".join(
             block.text
             for block in msg.content
             if getattr(block, "type", None) == "text"
         )
-        return "{" + text
+        return text or None
 
 
 class BedrockAnthropicProvider(AnthropicProvider):
@@ -152,7 +154,7 @@ class BedrockAnthropicProvider(AnthropicProvider):
 
     def __init__(self) -> None:
         super().__init__()
-        self._model = settings.bedrock_model  # e.g. "anthropic.claude-opus-4-8"
+        self._model = settings.bedrock_model  # e.g. "anthropic.claude-opus-5-5"
 
     def _build_client(self):
         if AsyncAnthropicBedrockMantle is None:
