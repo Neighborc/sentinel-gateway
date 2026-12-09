@@ -41,7 +41,7 @@ The design principle that shaped every component: **the client always gets a cle
        OpenAI-compatible SSE bytes ──► (teed into cache on miss)
 ```
 
-**Stack:** Python 3.12 · FastAPI/ASGI · pydantic · Qdrant + fastembed · OpenAI, Anthropic, and Bedrock SDKs · `uv` · pytest (33 tests, all offline-capable). About 1,900 lines of source, fully runnable with **zero credentials** — every path has a deterministic local fallback.
+**Stack:** Python 3.12+ · FastAPI/ASGI · pydantic · Qdrant + fastembed · OpenAI, Anthropic, and Bedrock SDKs · `uv` · pytest (33 tests, all offline-capable). About 1,900 lines of source, fully runnable with **zero credentials** — every path has a deterministic local fallback.
 
 What follows are the five engineering decisions I think are worth reading about.
 

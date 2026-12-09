@@ -3,7 +3,9 @@ name = "sentinal"
 version = "0.1.0"
 description = "Sentinel Gateway — async, streaming-aware LLM proxy with semantic caching, intent routing, and provider fallback"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Chris Neighbor" }]
 dependencies = [
     "anthropic>=0.116.0",
     "fastapi>=0.139.0",

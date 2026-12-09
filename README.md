@@ -38,8 +38,8 @@ tests/                 33 tests, all runnable offline with no credentials
 uv run uvicorn src.main:app --reload
 ```
 
-Without an `OPENAI_API_KEY` the gateway streams from a deterministic local mock,
-so it runs out of the box. See `.env.example` for configuration.
+With no provider key set (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or Bedrock),
+the gateway streams from a deterministic local mock, so it runs out of the box. See `.env.example` for configuration.
 
 ```bash
 # stream a completion
@@ -51,7 +51,7 @@ curl -N -X POST http://127.0.0.1:8000/v1/gateway/chat \
 ## Demo
 
 One command walks the four showcase behaviors — live SSE streaming, a semantic
-cache hit on a *reworded* prompt (1 chunk / ~13 ms vs 17 chunks / ~300 ms),
+cache hit on a *reworded* prompt (on a laptop: 1 chunk in ~5–15 ms vs 17 chunks in ~300 ms from the mock),
 intent routing to grounded retrieval with cited sources, and the safe compute
 sandbox evaluating real math while refusing `import os; os.system(...)`:
 
@@ -66,7 +66,7 @@ embedding model; after that it's fully offline.
 ## Test
 
 ```bash
-uv run pytest -q
+uv run pytest -q    # 33 tests, offline, no credentials; CI runs Python 3.12 and 3.14
 ```
 
 ## Status
@@ -80,6 +80,21 @@ retrieval with cited sources, and a safe no-`eval` arithmetic sandbox.
 
 Remaining roadmap: CloudWatch EMF metrics sink + per-tenant cost attribution,
 a live AWS smoke test for Bedrock, cache-population validation under load.
+
+## Limitations
+
+- The mock provider makes the demo and tests deterministic; the live OpenAI and
+  Anthropic paths are unit-tested against fakes, and Bedrock has not had a live
+  AWS smoke test yet.
+- Cache latency numbers come from the local demo (in-memory Qdrant), not a load test.
+- The code sandbox only evaluates arithmetic expressions; it is a safety boundary,
+  not a general code runner.
+
+## License and contact
+
+MIT (see [LICENSE](LICENSE)). Chris Neighbor —
+[github.com/Neighborc](https://github.com/Neighborc) ·
+[linkedin.com/in/chrisneighbor](https://www.linkedin.com/in/chrisneighbor/)
 
 See **[Design.md](Design.md)** for the architecture and verified-vs-planned
 status, and **[PORTFOLIO.md](PORTFOLIO.md)** for a narrative write-up of the
