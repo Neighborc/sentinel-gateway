@@ -29,7 +29,7 @@ src/
     sub_agents.py      DataRetrievalAgent / CodeExecutionAgent
     retrieval.py       Pluggable retriever (deterministic keyword default)
     sandbox.py         Safe AST arithmetic evaluator (no eval)
-tests/                 33 tests, all runnable offline with no credentials
+tests/                 34 tests, all runnable offline with no credentials
 ```
 
 ## Run
@@ -66,13 +66,13 @@ embedding model; after that it's fully offline.
 ## Test
 
 ```bash
-uv run pytest -q    # 33 tests, offline, no credentials; CI runs Python 3.12 and 3.14
+uv run pytest -q    # 34 tests, offline, no credentials; CI runs Python 3.12 and 3.14
 ```
 
 ## Status
 
 The full request path — **cache → supervisor → resilient provider → SSE** — is
-implemented and verified (33 tests + live smoke): streaming with TTFT/token
+implemented and verified (34 tests + live smoke): streaming with TTFT/token
 metrics, semantic cache (Qdrant + fastembed, cosine ≥ 0.95), multi-provider
 adapters (OpenAI, Anthropic/Claude, Bedrock) with cross-provider fallback, an
 opt-in cheap-model intent classifier that fails open to the heuristic, grounded
@@ -83,9 +83,10 @@ a live AWS smoke test for Bedrock, cache-population validation under load.
 
 ## Limitations
 
-- The mock provider makes the demo and tests deterministic; the live OpenAI and
-  Anthropic paths are unit-tested against fakes, and Bedrock has not had a live
-  AWS smoke test yet.
+- The mock provider makes the demo and tests deterministic. Provider selection,
+  retry/fallback, message conversion and the Claude structured-output request
+  are unit-tested; live calls to OpenAI, Anthropic and Bedrock need keys and are
+  not in the suite (Bedrock has not had a live AWS smoke test yet).
 - Cache latency numbers come from the local demo (in-memory Qdrant), not a load test.
 - The code sandbox only evaluates arithmetic expressions; it is a safety boundary,
   not a general code runner.

@@ -121,3 +121,30 @@ def test_anthropic_split_system() -> None:
         {"role": "assistant", "content": "hi"},
         {"role": "user", "content": "result"},  # tool coerced to user
     ]
+
+
+def test_anthropic_complete_json_uses_structured_outputs() -> None:
+    """Claude path sends the schema via output_config: no prefill, no temperature."""
+    from types import SimpleNamespace
+
+    captured: dict = {}
+
+    class _Messages:
+        async def create(self, **kwargs):
+            captured.update(kwargs)
+            return SimpleNamespace(
+                content=[SimpleNamespace(type="text", text='{"intent": "passthrough"}')]
+            )
+
+    provider = AnthropicProvider()
+    provider._client = SimpleNamespace(messages=_Messages())
+    schema = {"type": "object", "properties": {}, "additionalProperties": False}
+    out = asyncio.run(
+        provider.complete_json(system="s", user="u", model="m", schema=schema)
+    )
+    assert out == '{"intent": "passthrough"}'
+    assert captured["output_config"] == {
+        "format": {"type": "json_schema", "schema": schema}
+    }
+    assert "temperature" not in captured
+    assert all(m["role"] != "assistant" for m in captured["messages"])
